@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MikroHelper - Gerador de Scripts Mikrotik</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+  <div class="brand">MikroHelper</div>
+  <nav>
+    <a href="#" class="nav-link active" data-target="vlan">VLAN</a>
+    <a href="#" class="nav-link" data-target="pppoe">PPPoE Client</a>
+    <a href="#" class="nav-link" data-target="dns">DNS</a>
+    <a href="#" class="nav-link" data-target="firewall">Firewall</a>
+    <a href="#" class="nav-link" data-target="snmp">SNMP</a>
+    <a href="#" class="nav-link" data-target="identity">Nomear RB</a>
+    <a href="#" class="nav-link" data-target="notes">Notas</a>
+  </nav>
+  <div class="footer">Feito para Valenet</div>
+</div>
+<div class="main">
+  <header>
+    <h1>Gerador de Scripts Mikrotik</h1>
+    <p class="subtitle">Preencha os campos e copie o comando pronto para colar no equipamento.</p>
+  </header>
+
+  <section id="vlan" class="panel active-panel">
+    <h2>VLAN</h2>
+    <div class="row">
+      <label>Nome da VLAN</label>
+      <input id="vlan_name" placeholder="Ex: ether1.100 (opcional)">
+      <label>VLAN ID</label>
+      <input id="vlan_id" type="number" placeholder="Ex: 100">
+      <label>Interface</label>
+      <input id="vlan_iface" placeholder="Ex: ether1">
+      <button class="btn" id="gen_vlan">Gerar comando VLAN</button>
+    </div>
+    <div class="out">
+      <pre id="out_vlan" class="outbox"></pre>
+      <button class="btn ghost" data-copy="out_vlan">Copiar comando</button>
+    </div>
+  </section>
+
+  <section id="pppoe" class="panel">
+    <h2>PPPoE Client</h2>
+    <div class="row">
+      <label>Nome do client</label>
+      <input id="pp_name" placeholder="Ex: pppoe-out1">
+      <label>Interface (use VLAN nome ou interface)</label>
+      <input id="pp_iface" placeholder="Ex: ether1.100">
+      <label>Usuário</label>
+      <input id="pp_user" placeholder="Ex: cliente123">
+      <label>Senha</label>
+      <input id="pp_pass" placeholder="Ex: senhaSegura!">
+      <label>Adicionar rota default?</label>
+      <select id="pp_route">
+        <option value="yes" selected>yes</option>
+        <option value="no">no</option>
+      </select>
+      <button class="btn" id="gen_pppoe">Gerar PPPoE</button>
+    </div>
+    <div class="out">
+      <pre id="out_pppoe" class="outbox"></pre>
+      <button class="btn ghost" data-copy="out_pppoe">Copiar comando</button>
+    </div>
+  </section>
+
+  <section id="dns" class="panel">
+    <h2>DNS</h2>
+    <div class="row">
+      <p class="muted">DNS já pre-configurado (copiar):</p>
+      <pre class="outbox">/ip dns set servers=177.152.174.16,177.152.173.35</pre>
+      <button class="btn ghost" data-copy-static="/ip dns set servers=177.152.174.16,177.152.173.35">Copiar DNS</button>
+    </div>
+  </section>
+
+  <section id="firewall" class="panel">
+    <h2>Firewall</h2>
+    <div class="row">
+      <p class="muted">Comandos prontos para colar:</p>
+      <pre class="outbox" id="fw_box">ip firewall address-list add list=Valenet address=189.90.240.0/24
+ip firewall address-list add list=Valenet address=177.152.174.0/24
+ip firewall address-list add list=Valenet address=10.254.254.102
+ip firewall filter add chain=input-internet action=accept src-address-list=Valenet
+ip firewall filter add chain=input-internet action=accept connection-state=related
+ip firewall filter add chain=input-internet action=accept connection-state=established
+ip firewall filter add chain=input-internet action=accept protocol=icmp
+ip firewall filter add chain=input-internet action=drop
+ip firewall filter add chain=input action=jump jump-target=input-internet in-interface=pppoe-out1</pre>
+      <button class="btn ghost" data-copy="fw_box">Copiar Firewall</button>
+    </div>
+  </section>
+
+  <section id="snmp" class="panel">
+    <h2>SNMP</h2>
+    <div class="row">
+      <p class="muted">Comando SNMP:</p>
+      <pre class="outbox" id="snmp_box">/snmp community
+add addresses=::/0 name=VALENETMK write-access=yes</pre>
+      <button class="btn ghost" data-copy="snmp_box">Copiar SNMP</button>
+    </div>
+  </section>
+
+  <section id="identity" class="panel">
+    <h2>Nomear RB</h2>
+    <div class="row">
+      <label>Código do cliente</label>
+      <input id="id_code" placeholder="Ex: 39">
+      <label>Host / Instalação</label>
+      <input id="id_host" placeholder="Ex: 70598">
+      <label>Tag</label>
+      <input id="id_tag" placeholder="Ex: PMI">
+      <label>Nome do local</label>
+      <input id="id_local" placeholder="Ex: CRECHE SANTO ANTONIO">
+      <label>Gerar também system identity set?</label>
+      <select id="id_set"><option value="yes" selected>yes</option><option value="no">no</option></select>
+      <button class="btn" id="gen_id">Gerar Nome RB</button>
+    </div>
+    <div class="out">
+      <pre id="out_id" class="outbox"></pre>
+      <button class="btn ghost" data-copy="out_id">Copiar comando</button>
+    </div>
+  </section>
+
+  <section id="notes" class="panel">
+    <h2>Notas Internas</h2>
+    <div class="row">
+      <label>Observações / Checklists (visível localmente)</label>
+      <textarea id="notes_area" rows="6" placeholder="Anotações do técnico..."></textarea>
+      <button class="btn" id="save_notes">Salvar notas</button>
+      <div class="muted">Notas salvas localmente no navegador (localStorage).</div>
+    </div>
+  </section>
+
+  <footer class="site-footer">MikroHelper • Gere e copie rapidamente</footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
